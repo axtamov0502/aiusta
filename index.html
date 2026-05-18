@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ai_usta — Sun'iy Intellekt Mutaxassisi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: #050810;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 0 16px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 48px;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,200,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .scanline {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.1) 2px,
+      rgba(0,0,0,0.1) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb1 { width: 340px; height: 340px; background: rgba(0,180,255,0.11); top: -100px; left: -80px; }
+  .orb2 { width: 240px; height: 240px; background: rgba(120,0,255,0.09); top: 40vh; right: -80px; }
+  .orb3 { width: 200px; height: 200px; background: rgba(0,255,180,0.07); bottom: 10vh; left: 0; }
+
+  .content {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 56px 0 36px;
+    animation: fadeDown 0.7s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar-ring {
+    width: 100px; height: 100px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    padding: 2.5px;
+    background: conic-gradient(#00c8ff, #7000ff, #00ffb4, #00c8ff);
+    animation: spin 5s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .avatar-inner {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: #050810;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-label {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 28px;
+    background: linear-gradient(135deg, #00c8ff, #00ffb4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -2px;
+  }
+
+  .username {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .username em {
+    font-style: normal;
+    background: linear-gradient(90deg, #00c8ff, #00ffb4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .tagline {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(180,220,255,0.45);
+    font-weight: 300;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(0,200,255,0.07);
+    border: 0.5px solid rgba(0,200,255,0.22);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #00c8ff;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #00ffb4;
+    animation: blink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.3; transform: scale(0.6); }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 22px;
+  }
+
+  .div-line {
+    flex: 1;
+    height: 0.5px;
+    background: linear-gradient(90deg, transparent, rgba(0,200,255,0.28), transparent);
+  }
+
+  .div-text {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(0,200,255,0.35);
+  }
+
+  /* ── CARDS ── */
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.025);
+    border: 0.5px solid rgba(255,255,255,0.07);
+    text-decoration: none;
+    color: inherit;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.15s; }
+  .card:nth-child(2) { animation-delay: 0.28s; }
+  .card:nth-child(3) { animation-delay: 0.41s; }
+  .card:nth-child(4) { animation-delay: 0.54s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+
+  .card:hover { transform: translateY(-3px); }
+  .card:hover::after { opacity: 1; }
+  .card:active { transform: scale(0.98); }
+
+  .card-ig::after  { background: linear-gradient(135deg, rgba(225,48,108,0.06), rgba(131,58,180,0.06)); }
+  .card-ig:hover   { border-color: rgba(225,48,108,0.3); }
+
+  .card-yt::after  { background: linear-gradient(135deg, rgba(255,0,0,0.07), rgba(200,0,0,0.07)); }
+  .card-yt:hover   { border-color: rgba(255,40,40,0.32); }
+
+  .card-tg1::after { background: linear-gradient(135deg, rgba(0,136,204,0.07), rgba(0,180,255,0.07)); }
+  .card-tg1:hover  { border-color: rgba(0,160,230,0.3); }
+
+  .card-tg2::after { background: linear-gradient(135deg, rgba(0,200,255,0.07), rgba(0,255,180,0.07)); }
+  .card-tg2:hover  { border-color: rgba(0,200,255,0.3); }
+
+  .icon-wrap {
+    width: 46px; height: 46px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .icon-ig  { background: linear-gradient(135deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+  .icon-yt  { background: linear-gradient(135deg, #ff0000, #cc0000); }
+  .icon-tg  { background: linear-gradient(135deg, #0088cc, #00aaee); }
+  .icon-tg2 { background: linear-gradient(135deg, #00c8ff, #00ffb4); }
+
+  .icon-wrap svg { width: 22px; height: 22px; fill: #fff; }
+
+  .card-text {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.4px;
+    line-height: 1.2;
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: rgba(180,220,255,0.4);
+    letter-spacing: 1px;
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .arrow {
+    font-size: 20px;
+    color: rgba(255,255,255,0.18);
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s, transform 0.2s;
+    font-family: monospace;
+  }
+
+  .card:hover .arrow {
+    color: rgba(255,255,255,0.45);
+    transform: translateX(4px);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 44px;
+    padding-top: 24px;
+    border-top: 0.5px solid rgba(255,255,255,0.05);
+  }
+
+  .footer p {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(180,220,255,0.18);
+  }
+
+  .footer p span { color: rgba(0,200,255,0.38); }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="page">
+  <div class="content">
+
+    <div class="header">
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <span class="avatar-label">AI</span>
+        </div>
+      </div>
+      <div class="username"><em>ai_usta</em></div>
+      <div class="tagline">Sun'iy intellekt mutaxassisi</div>
+      <div class="badge">
+        <div class="dot"></div>
+        Artificial Intelligence
+      </div>
+    </div>
+
+    <div class="divider">
+      <div class="div-line"></div>
+      <div class="div-text">Kontaktlar</div>
+      <div class="div-line"></div>
+    </div>
+
+    <div class="links">
+
+      <a class="card card-yt" href="https://www.youtube.com/@DJALI-g1p" target="_blank" rel="noopener">
+        <div class="icon-wrap icon-yt">
+          <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="card-title">DJALI — YouTube</div>
+          <div class="card-sub">@DJALI-g1p · Video kanal</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a class="card card-ig" href="https://instagram.com/ai_usta" target="_blank" rel="noopener">
+        <div class="icon-wrap icon-ig">
+          <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="card-title">Instagram</div>
+          <div class="card-sub">@ai_usta</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a class="card card-tg1" href="https://t.me/+-zcoXnugk7szNmNi" target="_blank" rel="noopener">
+        <div class="icon-wrap icon-tg">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="card-title">DJALI — Music</div>
+          <div class="card-sub">Telegram musiqa kanali</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+      <a class="card card-tg2" href="https://t.me/dmin6161" target="_blank" rel="noopener">
+        <div class="icon-wrap icon-tg2">
+          <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+        </div>
+        <div class="card-text">
+          <div class="card-title">Shaxsiy Telegram</div>
+          <div class="card-sub">@dmin6161 · Murojaat uchun</div>
+        </div>
+        <div class="arrow">›</div>
+      </a>
+
+    </div>
+
+    <div class="footer">
+      <p>© 2025 <span>ai_usta</span> · Sun'iy Intellekt</p>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
